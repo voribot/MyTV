@@ -1,6 +1,6 @@
 # MyTV · 家庭电视订阅
 
-在 TVBox 中配置一次，日后在本仓库维护频道和片单。直播清单收录 **17 个央视频道和 36 个卫视频道**。点播页保留两段测试视频。
+在 TVBox 中配置一次，日后在本仓库维护频道和片单。直播清单收录 **17 个央视频道和 36 个卫视频道**。点播页收录《大雄兔》《辛特尔》《钢铁之泪》三部开放授权短片，另有一条 MP4 测试片段。
 
 ## 电视上填这个地址
 
@@ -52,6 +52,8 @@ https://media.example.org/two/index.m3u8
 
 ### 点播
 
+打开「家庭影院 → 我的片单 → 选集」。当前配置不使用第三方 JAR，不提供全网电影搜索。
+
 把 `movies.json` 中的 `vod_play_url` 改成下面的格式，保留英文双引号。每一部写成 `片名$播放直链`，两部之间用英文 `#` 分隔。整串放在同一行，片名中避开 `$` 和 `#`，地址中不要包含未编码的 `#`。换掉示例影片后也可以修改 `vod_content` 中的简介。
 
 ```text
@@ -80,3 +82,5 @@ https://media.example.org/two/index.m3u8
 - [GitHub 的 Raw 按钮说明](https://docs.github.com/zh/repositories/working-with-files/using-files/viewing-and-understanding-files)
 - [hls.js 测试流](https://github.com/video-dev/hls.js/blob/master/demo/basic-usage.html) · [MDN 的 MP4 示例](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video)
 - [Big Buck Bunny](https://peach.blender.org/about/) © 2008 Blender Foundation / www.bigbuckbunny.org，采用 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授权。模板仅引用外部测试网址，未打包视频、第三方插件或解析服务。
+
+- [Sintel](https://durian.blender.org/) © 2010 和 [Tears of Steel](https://mango.blender.org/about/) © 2012 Blender Foundation / www.blender.org，采用 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授权。链接为 THEOplayer 和 Unified Streaming 的公开演示流。
