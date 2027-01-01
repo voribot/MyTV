@@ -1,0 +1,22 @@
+{
+  "sites": [
+    {
+      "key": "family_films",
+      "name": "家庭影院",
+      "type": 1,
+      "api": "./movies.json",
+      "searchable": 0,
+      "quickSearch": 0,
+      "changeable": 0
+    }
+  ],
+  "lives": [
+    {
+      "name": "家庭直播",
+      "type": 0,
+      "url": "./live.m3u"
+    }
+  ],
+  "parses": [],
+  "flags": []
+}

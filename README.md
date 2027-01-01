@@ -1,6 +1,6 @@
 # MyTV · 家庭电视订阅
 
-在 TVBox 中配置一次，日后在本仓库维护频道和片单。当前包含一条演示直播、一个动画短片和一个 MP4 测试片段。
+在 TVBox 中配置一次，日后在本仓库维护频道和片单。直播清单收录 **17 个央视频道和 36 个卫视频道**。点播页保留两段测试视频。
 
 ## 电视上填这个地址
 
@@ -10,18 +10,27 @@ https://raw.githubusercontent.com/voribot/MyTV/main/config.json
 
 1. 先记下电视上原来的地址。如果已有独立的直播源，它可能优先于综合配置。
 2. 在 TVBox 的「设置 → 配置地址」或「点播接口」中填上面的地址，保存并刷新。
-3. 进入「直播 → 家庭直播」测试直播。进入「家庭影院 → 我的片单 → 选集」切换影片。
+3. 进入「直播 → 家庭直播」，打开频道列表后选择「央视」或「各地卫视」。进入「家庭影院 → 我的片单 → 选集」切换影片。
 4. 如果应用要求单独填写直播接口，再填下面的地址。不同版本的菜单名称和接口支持程度可能不同。
 
 ```text
 https://raw.githubusercontent.com/voribot/MyTV/main/live.m3u
 ```
 
+部分旧版客户端只识别 TXT 格式。若 M3U 频道列表空白，可在直播接口中试用以下地址。
+
+```text
+https://raw.githubusercontent.com/voribot/MyTV/main/live.txt
+```
+
+如果将本仓库复制到其他平台，支持相对路径的客户端可使用同一目录中的 `config-local.json`。它会从当前平台读取相邻的 `live.m3u` 和 `movies.json`。
+
 ## 在这里更新
 
 | 文件 | 用途 | 编辑入口 |
 | --- | --- | --- |
 | [live.m3u](./live.m3u) | 直播分组、台名和播放地址 | [修改频道](https://github.com/voribot/MyTV/edit/main/live.m3u) |
+| [live.txt](./live.txt) | TXT 兼容清单，修改直播时请同步维护 | [修改 TXT](https://github.com/voribot/MyTV/edit/main/live.txt) |
 | [movies.json](./movies.json) | 我的片单，每部影片对应一个选集 | [修改片单](https://github.com/voribot/MyTV/edit/main/movies.json) |
 | [config.json](./config.json) | 总配置，日常无需修改 | [修改接口](https://github.com/voribot/MyTV/edit/main/config.json) |
 
@@ -61,9 +70,13 @@ https://media.example.org/two/index.m3u8
 - **有频道、播放黑屏**。先试示例，再检查自己的直链是否过期、需要登录或只能在指定网络内播放。播放受电视解码能力和网络影响。
 - **家庭网络无法访问 Raw**。可以把三个文件一起放到电视可访问的家庭服务器上，将 `config.json` 中的两条完整网址改为新的位置，再更换电视上的总配置地址。
 
+## 直播来源和测试说明
+
+频道地址参考 [TVBox_live](https://github.com/Supprise0901/TVBox_live/blob/main/live.txt)、[TV1](https://github.com/xiongjian83/TV1/blob/master/output/ipv4/result.m3u)、[iptv-sources](https://github.com/best-fan/iptv-sources/blob/main/cn_all.m3u8) 等公开目录。仅收录更新时可读取 HLS 清单、视频分片有响应的地址。台名依据公开目录标注。可用性受网络、地区、播出安排和上游服务影响。这份清单手动维护，没有附带节目预告或录制内容。
+
 ## 格式参考与演示来源
 
 - [影视配置说明](https://github.com/HerbertHe/FongMi-TV/blob/fongmi/docs/CONFIG.md) · [相对路径处理](https://github.com/HerbertHe/FongMi-TV/blob/fongmi/app/src/main/java/com/fongmi/android/tv/api/Decoder.java) · [点播请求逻辑](https://github.com/HerbertHe/FongMi-TV/blob/fongmi/app/src/main/java/com/fongmi/android/tv/api/SiteApi.java)
 - [GitHub 的 Raw 按钮说明](https://docs.github.com/zh/repositories/working-with-files/using-files/viewing-and-understanding-files)
-- [Unified Streaming 直播演示清单](https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8) · [hls.js 测试流](https://github.com/video-dev/hls.js/blob/master/demo/basic-usage.html) · [MDN 的 MP4 示例](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video)
+- [hls.js 测试流](https://github.com/video-dev/hls.js/blob/master/demo/basic-usage.html) · [MDN 的 MP4 示例](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video)
 - [Big Buck Bunny](https://peach.blender.org/about/) © 2008 Blender Foundation / www.bigbuckbunny.org，采用 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授权。模板仅引用外部测试网址，未打包视频、第三方插件或解析服务。
