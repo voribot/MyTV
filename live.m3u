@@ -1,0 +1,3 @@
+#EXTM3U
+#EXTINF:-1 group-title="测试频道",演示直播 · Unified Streaming
+https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8
