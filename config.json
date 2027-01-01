@@ -1,6 +1,76 @@
 {
   "sites": [
     {
+      "key": "mytv_lz",
+      "name": "量子影视",
+      "type": 1,
+      "api": "https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1,
+      "categories": [
+        "动作片",
+        "喜剧片",
+        "剧情片",
+        "科幻片",
+        "爱情片",
+        "动画片",
+        "国产剧",
+        "香港剧",
+        "台湾剧",
+        "韩国剧",
+        "日本剧",
+        "欧美剧",
+        "泰国剧",
+        "国产动漫",
+        "日韩动漫",
+        "欧美动漫",
+        "大陆综艺",
+        "港台综艺",
+        "日韩综艺",
+        "欧美综艺",
+        "记录片",
+        "战争片",
+        "恐怖片"
+      ]
+    },
+    {
+      "key": "mytv_ff",
+      "name": "非凡影视",
+      "type": 1,
+      "api": "https://ffzy.tv/api.php/provide/vod/from/ffm3u8/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1,
+      "categories": [
+        "动作片",
+        "喜剧片",
+        "剧情片",
+        "科幻片",
+        "爱情片",
+        "动画片",
+        "国产剧",
+        "香港剧",
+        "台湾剧",
+        "韩国剧",
+        "日本剧",
+        "欧美剧",
+        "泰国剧",
+        "国产动漫",
+        "日韩动漫",
+        "欧美动漫",
+        "大陆综艺",
+        "港台综艺",
+        "日韩综艺",
+        "欧美综艺",
+        "记录片",
+        "战争片",
+        "恐怖片"
+      ]
+    },
+    {
       "key": "family_films",
       "name": "家庭影院",
       "type": 1,
@@ -15,6 +85,11 @@
       "name": "家庭直播",
       "type": 0,
       "url": "https://raw.githubusercontent.com/voribot/MyTV/main/live.m3u"
+    },
+    {
+      "name": "卫视备用和地方台",
+      "type": 0,
+      "url": "https://raw.githubusercontent.com/voribot/MyTV/main/live-backup.m3u"
     }
   ],
   "parses": [],
