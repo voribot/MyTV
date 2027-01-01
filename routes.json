@@ -1,0 +1,16 @@
+{
+  "urls": [
+    {
+      "name": "MyTV · 综合搜索与直播",
+      "url": "https://raw.githubusercontent.com/voribot/MyTV/main/config.json"
+    },
+    {
+      "name": "小马 · 厂长、文采、原创、比特秒播（外部插件）",
+      "url": "https://szyyds.cn/tv/x.json"
+    },
+    {
+      "name": "饭太硬 · 外部配置（待电视验证）",
+      "url": "https://www.xn--sss604efuw.net/tv"
+    }
+  ]
+}
