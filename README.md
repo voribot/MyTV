@@ -1,17 +1,28 @@
 # MyTV · 家庭电视订阅
 
-在 TVBox 的「设置 → 配置地址」或「点播接口」填写下面的地址并刷新。选择首页站点「量子影视」或「非凡影视」即可搜索和选片。旧版配置的「家庭影院」仍保留为短片测试站。
+在 TVBox 的「设置 → 配置地址」或「点播接口」中填写以下网址，保存并重启应用。已能播放的独立直播接口可以保留。
 
 ```text
 https://raw.githubusercontent.com/voribot/MyTV/main/config.json
 ```
 
-## 点播
+## 点播 V2
 
-- **量子影视**为首选，**非凡影视**为备用。两个站点选自小马影视配置中列出的 JSON 数据接口，只取 m3u8 线路。支持分类、搜索、详情和选集。未加载第三方 JAR 或解析脚本。
-- 如果点播页仍显示「我的片单」，请在首页选择站点，切换到「量子影视」。一些版本会记住上次打开的站点。看到空白时，请检查是否把综合配置填到了只接收直播清单的输入框。
+| 站点 | 选择方法 |
+| --- | --- |
+| 量子影视 V2 | 默认 JSON 站，先搜「功夫」检查能否出结果 |
+| 非凡影视 V2 | 另一个片库，量子没结果或不能播放时试用 |
+| 家庭影院 V2 | 使用非凡的 XML 接口，供保留旧首页选择或需要兼容格式的客户端使用 |
+
+三个入口都启用了普通搜索和快速搜索，实际对应两个片库。原「家庭影院」的站点标识已指向可搜索的接口。旧版演示片单仍保存在 [movies.json](./movies.json)，已从总配置中移出。配置不加载外部 JAR 或解析脚本。
+
+### 看不到 V2 或搜索为空
+
+1. 确认把总地址填在「点播接口」或「配置地址」。旧首页只显示「我的片单」时，可将地址换成 [同一文件的刷新地址](https://raw.githubusercontent.com/voribot/MyTV/main/config.json?v=3)，保存，然后彻底退出应用并重开。这个地址也会跟随 main 分支更新。
+2. 首页切换到带有 V2 的站点，在搜索页的站点筛选中勾选「量子影视 V2」和「非凡影视 V2」。若当前版本没有该项，可直接搜索。可先试「功夫」。
+3. 如果已显示 V2 但两个站都没结果，用同一 Wi-Fi 下的手机检查 [量子搜索](https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8/?ac=detail&wd=%E5%8A%9F%E5%A4%AB) 和 [非凡搜索](https://ffzy.tv/api.php/provide/vod/from/ffm3u8/?ac=detail&wd=%E5%8A%9F%E5%A4%AB) 能否返回包含片名的 JSON。GitHub 只托管配置，电视需自行连接第三方片库和播放服务器。
+
 - 搜索有结果但播放出错时，可在另一站重新搜索同一片名。部分影片的上游地址返回 403 或 404。目录数量不代表可播片数。第三方站点的目录及播放服务由各自运营方维护，可能有广告或不适合儿童的内容。请按授权范围使用。
-- 「家庭影院 → 我的片单 → 选集」保留三部开放授权短片和一段测试视频。它单独读取 [movies.json](./movies.json)，仅用于验证基础播放，不提供搜索。
 
 ## 直播
 
@@ -25,13 +36,13 @@ https://raw.githubusercontent.com/voribot/MyTV/main/config.json
 | [live.m3u](https://raw.githubusercontent.com/voribot/MyTV/main/live.m3u) | 原有央视与卫视 |
 | [live-backup.m3u](https://raw.githubusercontent.com/voribot/MyTV/main/live-backup.m3u) | 备用线路和新增频道 |
 | [live.txt](https://raw.githubusercontent.com/voribot/MyTV/main/live.txt) | 两份清单合并的 TXT，供只接受单一地址的旧版使用 |
-| [config-local.json](./config-local.json) | 支持相对路径的客户端可从同一目录读取三份本地清单 |
+| [config-local.json](./config-local.json) | 支持相对路径的客户端可从同一目录读取两份直播清单 |
 
 ## 更新办法
 
 修改对应的 M3U 并同步维护合并的 TXT。每个频道一行名称与分组，下一行放直播直链。静态片单在 `movies.json` 的 `vod_play_url` 中维护，每项按 `片名$直链` 编写，多个选集用英文 `#` 分隔。更换搜索站点时同时更新两份配置的 `sites`。仓库公开，请勿提交账号、Cookie、私人令牌或签名链接。
 
-在电视上刷新配置并切换站点。若界面仍是旧版，退出后重新打开应用，或在同一网络下核对总配置中能否看到「量子影视」。
+在电视上刷新配置并切换站点。若界面仍是旧版，请按上面的 V2 检查步骤操作。
 
 ## 直播来源和测试说明
 
