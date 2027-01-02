@@ -1,0 +1,115 @@
+{
+  "spider": "https://raw.githubusercontent.com/voribot/MyTV/main/home-5cf39071.jar;md5;2c0498d1284b02c7ede5d92d98c7192a",
+  "sites": [
+    {
+      "key": "mytv_family_v3",
+      "name": "家庭精选 V3",
+      "type": 3,
+      "api": "csp_MyTVFilms",
+      "ext": "family",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1,
+      "timeout": 25
+    },
+    {
+      "key": "mytv_bf_v1",
+      "name": "暴风影视",
+      "type": 3,
+      "api": "csp_MyTVFilms",
+      "ext": "baofeng",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1,
+      "timeout": 25
+    },
+    {
+      "key": "mytv_lz_v2",
+      "name": "量子影视 V2",
+      "type": 3,
+      "api": "csp_MyTVFilms",
+      "ext": "liangzi",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1,
+      "timeout": 25
+    },
+    {
+      "key": "mytv_modu",
+      "name": "魔都影视",
+      "type": 3,
+      "api": "csp_MyTVFilms",
+      "ext": "modu",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1,
+      "timeout": 25
+    },
+    {
+      "key": "mytv_ikun",
+      "name": "IK 影视",
+      "type": 3,
+      "api": "csp_MyTVFilms",
+      "ext": "ikun",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1,
+      "timeout": 25
+    },
+    {
+      "key": "mytv_ff_v2",
+      "name": "非凡影视 V2",
+      "type": 3,
+      "api": "csp_MyTVFilms",
+      "ext": "feifan",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1,
+      "timeout": 25
+    },
+    {
+      "key": "mytv_huya",
+      "name": "虎牙影视",
+      "type": 3,
+      "api": "csp_MyTVFilms",
+      "ext": "huya",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1,
+      "timeout": 25
+    },
+    {
+      "key": "mytv_dytt",
+      "name": "电影天堂 · 备用",
+      "type": 3,
+      "api": "csp_MyTVFilms",
+      "ext": "dytt",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1,
+      "timeout": 25
+    }
+  ],
+  "lives": [
+    {
+      "name": "家庭直播",
+      "type": 0,
+      "url": "https://raw.githubusercontent.com/voribot/MyTV/main/live.m3u"
+    },
+    {
+      "name": "卫视备用和地方台",
+      "type": 0,
+      "url": "https://raw.githubusercontent.com/voribot/MyTV/main/live-backup.m3u"
+    }
+  ],
+  "parses": [],
+  "flags": []
+}
