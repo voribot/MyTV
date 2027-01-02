@@ -1,0 +1,26 @@
+[
+  {
+    "vod_id": "175399",
+    "vod_name": "持械入宋：第六季",
+    "vod_pic": "https://p.bfp261231.com/upload/pub2-media/upload/vod/20261204-1/8b77a200fd2b9895ea30db2d78058168.webp",
+    "vod_year": "2026",
+    "episodes": 100,
+    "provider": "bf"
+  },
+  {
+    "vod_id": "92854",
+    "vod_name": "持械入宋：第十一季",
+    "vod_pic": "https://www.mdzypic.com/upload/vod/20261116-1/37b7d55ec7e6ab7f0215c02fb74c3974.jpg",
+    "vod_year": "2026",
+    "episodes": 1,
+    "provider": "modu"
+  },
+  {
+    "vod_id": "94567",
+    "vod_name": "持械入宋：第十二季",
+    "vod_pic": "https://www.mdzypic.com/upload/vod/20261220-1/3ef11b4e92705322dac47ead29e3a99e.jpg",
+    "vod_year": "2026",
+    "episodes": 1,
+    "provider": "modu"
+  }
+]

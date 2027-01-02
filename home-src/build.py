@@ -5,11 +5,14 @@ java=os.environ.get("TV_JAVA","java")
 def run(*options):
     subprocess.run([java,*map(str,options)],check=True)
 seed=P('seed.json').read_text(encoding='utf8').strip()
+titles=json.loads(P('seasons.json').read_text(encoding='utf8'))
+assert all('vod_play_url' not in row and row['provider'] in {'modu','bf'} for row in titles)
+seasons=json.dumps(titles,ensure_ascii=False,separators=(',',':'))
 year=max(int(f['vod_year']) for f in json.loads(seed))
 assert len(seed.encode('utf8'))<60000
 for d in ['build/classes','build/stubs','build/generated','build/test']:
     P(d).mkdir(parents=True,exist_ok=True)
-P("build/generated/MovieSeed.java").write_text("package com.github.catvod.spider;\nfinal class MovieSeed { static final int YEAR="+str(year)+";\nstatic final String DATA="+json.dumps(seed,ensure_ascii=False)+";\n}\n",encoding="utf8")
+P("build/generated/MovieSeed.java").write_text("package com.github.catvod.spider;\nfinal class MovieSeed { static final int YEAR="+str(year)+";\nstatic final String SEASONS="+json.dumps(seasons,ensure_ascii=False)+";\nstatic final String DATA="+json.dumps(seed,ensure_ascii=False)+";\n}\n",encoding="utf8")
 def compile_to(path,cp,files):
     run("-jar","ecj.jar","-1.8","-encoding","UTF-8","-proc:none","-g:none","-classpath",os.pathsep.join(cp),"-d",path,*files)
 compile_to("build/stubs",["android-json.jar"],list(P("stubs").rglob("*.java")))
