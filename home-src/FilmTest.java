@@ -17,7 +17,7 @@ public final class FilmTest {
             JSONObject x=inputs.getJSONObject(n);
             if(m.containsKey(x.getString("vod_id"))){allowed=x; break;}
         }
-        check(allowed!=null,"no approved dynamic film");
+        check(allowed!=null,"no approved film");
         for(String bad:new String[]{"峰回尸转","黄眼鬼","黄 眼 鬼","灵异档案","古堡怪谈","鬼影战士","AI漫剧","AI 漫 剧","ＡＩ·漫剧","动态漫画","某片预告片","电影解说","古装短剧","抢先版"}){
             JSONObject x=new JSONObject(allowed.toString());
             x.put("vod_id",12345678).put("vod_name",bad);
@@ -56,8 +56,37 @@ public final class FilmTest {
         for(int n=0;n<6;n++){
             List<MyTVFilms.Film> films=MyTVFilms.theme(n);
             check(films.size()>=6,"theme too small");
-            for(MyTVFilms.Film f:films) check(universe.contains(f.id),"not curated");
+            for(MyTVFilms.Film f:films) check(universe.contains("pick_"+f.id),"not curated");
         }
+        check(MyTVFilms.CATALOGUES.size()==8,"provider count");
+        Set<String> allowedIds=new HashSet<String>(universe);
+        for(MyTVFilms.Film f:all) allowedIds.add("pick_"+f.id);
+        for(String provider:MyTVFilms.CATALOGUES.keySet()){
+            MyTVFilms client=new MyTVFilms();
+            client.init(null,provider);
+            JSONObject menu=new JSONObject(client.homeContent(true));
+            JSONArray tabs=menu.getJSONArray("class");
+            check(tabs.length()==8 && !tabs.toString().matches(".*(恐怖|惊悚|漫剧|灵异).*"),"bad menu");
+            for(JSONArray list:new JSONArray[]{menu.getJSONArray("list"),new JSONObject(client.homeVideoContent()).getJSONArray("list")}){
+                check(list.length()==20,"empty home");
+                for(int i=0;i<list.length();i++){
+                    check(universe.contains(list.getJSONObject(i).getString("vod_id")),"unreviewed home");
+                }
+            }
+            for(int t=0;t<tabs.length();t++){
+                String key=tabs.getJSONObject(t).getString("type_id");
+                JSONArray data=new JSONObject(client.categoryContent(key,"1",false,null)).getJSONArray("list");
+                check(data.length()>0,"empty shelf");
+                for(int i=0;i<data.length();i++){
+                    JSONObject card=data.getJSONObject(i);
+                    check(allowedIds.contains(card.getString("vod_id")),"unexpected catalogue item");
+                    check(!card.toString().matches(".*(黄眼鬼|峰回尸转|分娩监禁|恐怖|惊悚|灵异|漫剧|动态漫).*"),"unwanted poster");
+                }
+            }
+            check(new JSONObject(client.categoryContent("999","1",false,null)).getJSONArray("list").length()==0,"foreign category");
+            check(new JSONObject(client.detailContent(Arrays.asList("pick_98989898"))).getJSONArray("list").length()==0,"foreign pick");
+        }
+        System.out.println("PASS: all eight sources, both poster methods, eight menus, stale category and ID rejection");
         JSONArray md=new JSONArray(),bf=new JSONArray();
         md.put(new JSONObject().put("vod_id",92854).put("vod_name","持械入宋：第十一季").put("vod_play_url","全集$https://example.invalid/a.m3u8"));
         for(int id:new int[]{1,2,175399}){
@@ -72,7 +101,7 @@ public final class FilmTest {
         check(MyTVFilms.matchSong("持戒入宋第六季",md,bf).length()==1,"season filter");
         check(MyTVFilms.queryText("大明王朝1449").equals("大明王朝1449"),"unrelated search");
         check(MyTVFilms.matchSong("持戒入宋",new JSONArray(),bf).length()==1,"single source recovery");
-                JSONArray[] catalogues={new JSONArray(),new JSONArray()};
+        JSONArray[] catalogues={new JSONArray(),new JSONArray()};
         MyTVFilms.fillMissing(catalogues);
         MyTVFilms.fillMissing(catalogues);
         check(catalogues[0].length()==2 && catalogues[1].length()==1,"fallback duplicates");
@@ -84,7 +113,7 @@ public final class FilmTest {
             for(int p=1;p<10;p++){
                 JSONArray list=MyTVFilms.page(all,pop,p).getJSONArray("list");
                 for(int i=0;i<list.length();i++){
-                    MyTVFilms.Film f=m.get(list.getJSONObject(i).getString("vod_id"));
+                    MyTVFilms.Film f=m.get(list.getJSONObject(i).getString("vod_id").substring(5));
                     check(pop ? f.hits<=hits : f.year<year || (year==f.year && f.updated.compareTo(last)<=0),"order");
                     hits=f.hits; year=f.year; last=f.updated; checked++;
                 }
@@ -98,6 +127,7 @@ public final class FilmTest {
         if(args.length==0) return;
         String id=cards.getJSONObject(0).getString("vod_id");
         JSONObject detail=new JSONObject(v.detailContent(Collections.singletonList(id))).getJSONArray("list").getJSONObject(0);
+        check(id.equals(detail.getString("vod_id")),"featured detail key");
         String stream=detail.getString("vod_play_url").split("#")[0].split("\\$")[1];
         JSONObject play=new JSONObject(v.playerContent(detail.getString("vod_play_from"),stream,null));
         check(play.getInt("parse")==0 && play.getString("url").equals(stream),"player result");

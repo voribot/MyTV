@@ -9,7 +9,7 @@ import java.io.*;
 import java.net.*;
 import java.util.regex.Pattern;
 
-/** Curated cinema, fresh charts and user-initiated catalogue searches. */
+/** Only reviewed, bundled titles may be displayed before the user searches. */
 public final class MyTVFilms extends Spider {
     private static final String API = "https://caiji.moduapi.cc/api.php/provide/vod/?ac=detail&";
     private static final int SIZE = 20;
@@ -22,10 +22,24 @@ public final class MyTVFilms extends Spider {
         "漫剧|漫剧场|动态漫|动态漫画|动漫|动画|短剧|微剧|微短|速看|解说|预告|花絮|抢先|枪版|先导片|导视|连续剧|更新至|全集|第[0-9一二三四五六七八九十]+[季集]|未知|AI.{0,4}(漫|剧)|人工智能漫", Pattern.CASE_INSENSITIVE);
     private static final Set<String> TYPES = new HashSet<String>(Arrays.asList(
         "动作片","战争片","历史片","古装片","剧情片"));
-    private volatile List<Film> cache;
-    private volatile long expires;
-    private volatile boolean updating;
-
+    private String provider="family";
+    static final Map<String,String> CATALOGUES;
+    static {
+        Map<String,String> map=new LinkedHashMap<String,String>();
+        map.put("family",API);
+        map.put("baofeng","https://app.bfzyapi.com/api.php/provide/vod/?ac=detail&");
+        map.put("liangzi","https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8/?ac=detail&");
+        map.put("modu",API);
+        map.put("ikun","https://ikunzyapi.com/api.php/provide/vod?ac=detail&");
+        map.put("feifan","https://ffzy.tv/api.php/provide/vod/from/ffm3u8/?ac=detail&");
+        map.put("huya","https://www.huyaapi.com/api.php/provide/vod/from/hym3u8?ac=detail&");
+        map.put("dytt","https://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/?ac=detail&");
+        CATALOGUES=Collections.unmodifiableMap(map);
+    }
+    public void init(android.content.Context c) { init(c,"family"); }
+    public void init(android.content.Context c,String ext) {
+        provider=ext!=null && CATALOGUES.containsKey(ext)?ext:"family";
+    }
     static class Film {
         final String id, name, pic, updated, genre, tags, section;
         final int year, hits, tid;
@@ -51,12 +65,11 @@ public final class MyTVFilms extends Spider {
         }
         JSONObject card(boolean popular) throws Exception {
             String tag=(!section.isEmpty()?section:(popular?"人气":"新片"))+" · "+year;
-            return new JSONObject().put("vod_id",id).put("vod_name",name).put("vod_pic",pic)
+            return new JSONObject().put("vod_id","pick_"+id).put("vod_name",name).put("vod_pic",pic)
                 .put("vod_year",String.valueOf(year)).put("type_name",genre).put("vod_remarks",tag);
         }
     }
 
-    static int year() { return Calendar.getInstance(ZONE).get(Calendar.YEAR); }
     static void collect(Map<String,Film> out, JSONArray list, int current) {
         if (list==null) return;
         for(int i=0;i<list.length();i++){
@@ -84,7 +97,7 @@ public final class MyTVFilms extends Spider {
         }
         return films;
     }
-    // Network results and the local charts cache are never used to populate the first screen.
+    // Both the rotating home and the category tabs read only packaged, reviewed metadata.
     private static volatile List<Film> chosen;
     static synchronized List<Film> curated() throws Exception {
         if(chosen!=null) return chosen;
@@ -126,9 +139,6 @@ public final class MyTVFilms extends Spider {
     static JSONArray posters() throws Exception {
         return posters(Calendar.getInstance(ZONE).get(Calendar.DAY_OF_YEAR));
     }
-    static JSONObject get(String query) throws Exception {
-        return request(API,query);
-    }
     private static JSONObject request(String base,String query) throws Exception {
         HttpURLConnection c=(HttpURLConnection)new URL(base+query).openConnection();
         c.setInstanceFollowRedirects(false);
@@ -155,82 +165,10 @@ public final class MyTVFilms extends Spider {
         return new ArrayList<Film>(map.values());
     }
 
-    private File disk;
-    public void init(android.content.Context c) { init(c,""); }
-    public void init(android.content.Context c,String ext) {
-        if(c!=null && c.getCacheDir()!=null) disk=new File(c.getCacheDir(),"mytv-movies-2.json");
-    }
-    private void loadCache(){
-        if(disk==null || !disk.isFile() || disk.length()>1048576) return;
-        try{
-            byte[] data=new byte[(int)disk.length()];
-            DataInputStream in=new DataInputStream(new FileInputStream(disk));
-            try{in.readFully(data);}finally{in.close();}
-            Map<String,Film> m=new LinkedHashMap<String,Film>();
-            collect(m,new JSONArray(new String(data,"UTF-8")),year());
-            if(m.isEmpty()) return;
-            cache=new ArrayList<Film>(m.values());
-            expires=Math.min(disk.lastModified(),System.currentTimeMillis())+3*3600000L;
-        }catch(Exception ignored){}
-    }
-    private void saveCache(List<Film> movies) {
-        if(disk==null) return;
-        try{
-            JSONArray list=new JSONArray();
-            for(Film f:movies){
-                list.put(f.card(false).put("vod_hits",f.hits).put("vod_time",f.updated)
-                    .put("type_id",f.tid).put("vod_class",f.tags).put("vod_play_from","modum3u8").put("vod_remarks","正片"));
-            }
-            File temp=new File(disk.getPath()+".tmp");
-            FileOutputStream out=new FileOutputStream(temp);
-            try{out.write(list.toString().getBytes("UTF-8"));}finally{out.close();}
-            if(!temp.renameTo(disk)) temp.delete();
-        }catch(Exception ignored){}
-    }
-    private void refresh(){
-        final int current=year();
-        final Map<String,Film> fresh=new LinkedHashMap<String,Film>();
-        final ExecutorService pool=Executors.newFixedThreadPool(3);
-        try{
-            List<Callable<JSONArray>> jobs=new ArrayList<Callable<JSONArray>>();
-            String[] queries={"year="+current+"&pg=1","t=10","t=16","t=20","t=15","t=19","t=10&pg=2","t=16&pg=2"};
-            for(final String query:queries) {
-                jobs.add(new Callable<JSONArray>() {
-                    public JSONArray call() throws Exception {return get(query).optJSONArray("list");}
-                });
-            }
-            List<Future<JSONArray>> done=pool.invokeAll(jobs,40,TimeUnit.SECONDS);
-            for(Future<JSONArray> future:done) {
-                try{collect(fresh,future.get(),current);}catch(Exception ignored){}
-            }
-            if(!fresh.isEmpty()){
-                Map<String,Film> merged=new LinkedHashMap<String,Film>();
-                for(Film old:cache) if(old.year>=current-1 && old.year<=current) merged.put(old.id,old);
-                merged.putAll(fresh);
-                List<Film> latest=ordered(merged.values(),false);
-                List<Film> hot=ordered(merged.values(),true);
-                merged.clear();
-                for(int i=0;i<Math.min(latest.size(),140);i++) merged.put(latest.get(i).id,latest.get(i));
-                for(int i=0;i<Math.min(hot.size(),80);i++) merged.put(hot.get(i).id,hot.get(i));
-                List<Film> result=new ArrayList<Film>(merged.values());
-                if(!result.isEmpty()){
-                    cache=result;
-                    saveCache(result);
-                    expires=System.currentTimeMillis()+3*3600000L;
-                }
-            }
-        }catch(Exception ignored){}finally{pool.shutdownNow();updating=false;}
-    }
-    private synchronized List<Film> films() throws Exception {
-        if(cache==null) loadCache();
-        if(cache==null) cache=initial();
-        if(!updating && System.currentTimeMillis()>=expires){
-            updating=true;
-            expires=System.currentTimeMillis()+300000L;
-            Thread worker=new Thread(new Runnable(){ public void run(){refresh();} },"MyTV films");
-            worker.setDaemon(true); worker.start();
-        }
-        return cache;
+    private static volatile List<Film> chart;
+    static synchronized List<Film> films() throws Exception {
+        if(chart==null) chart=Collections.unmodifiableList(initial());
+        return chart;
     }
     static JSONObject home() throws Exception {
         JSONArray tabs=new JSONArray();
@@ -239,7 +177,7 @@ public final class MyTVFilms extends Spider {
         tabs.put(new JSONObject().put("type_id","2").put("type_name","人气影片"));
         return new JSONObject().put("class",tabs).put("list",posters());
     }
-    public String homeContent(boolean filter) throws Exception { films(); return home().toString(); }
+    public String homeContent(boolean filter) throws Exception { return home().toString(); }
     public String homeVideoContent() throws Exception {
         return new JSONObject().put("list",posters()).toString();
     }
@@ -257,9 +195,12 @@ public final class MyTVFilms extends Spider {
         for(int n=0;n<THEMES.length;n++){
             if(String.valueOf(n+10).equals(tid)) return page(theme(n),false,pageNumber(pg)).toString();
         }
-        return page(films(),"2".equals(tid),pageNumber(pg)).toString();
+        if("1".equals(tid) || "2".equals(tid))
+            return page(films(),"2".equals(tid),pageNumber(pg)).toString();
+        // Never interpret a previously cached third-party category ID as an upstream request.
+        return page(Collections.<Film>emptyList(),false,1).toString();
     }
-    // The regular search remains at Modu. Only an explicit title search fans out.
+    // Search and detail requests are the only paths to an external catalogue.
     private static final String BF="https://app.bfzyapi.com/api.php/provide/vod/?ac=detail&";
     static String queryText(String raw) {
         String q=raw.trim().replace("持戒入宋","持械入宋");
@@ -358,20 +299,32 @@ public final class MyTVFilms extends Spider {
         }finally{worker.shutdownNow();}
     }
     public String detailContent(List<String> ids) throws Exception {
-        if(ids==null || ids.isEmpty() || ids.get(0)==null || !ids.get(0).matches("(bf_)?[0-9]{1,12}")) return "{\"list\":[]}";
+        if(ids==null || ids.isEmpty() || ids.get(0)==null || !ids.get(0).matches("(bf_|pick_)?[0-9]{1,12}")) return "{\"list\":[]}";
         String key=ids.get(0);
         boolean bf=key.startsWith("bf_");
-        String id=bf?key.substring(3):key;
+        boolean pick=key.startsWith("pick_");
+        String id=pick?key.substring(5):bf?key.substring(3):key;
+        String base=pick?API:bf?BF:CATALOGUES.get(provider);
+        Film expected=null;
+        if(pick){
+            for(Film f:curated()) if(id.equals(f.id)){expected=f;break;}
+            if(expected==null) for(Film f:films()) if(id.equals(f.id)){expected=f;break;}
+            if(expected==null) return "{\"list\":[]}";
+        }
         JSONObject data;
-        try { data=request(bf?BF:API,"ids="+id); }
+        try { data=request(base,"ids="+id); }
         catch(IOException failed){
-            if(!bf) throw failed;
+            if(!BF.equals(base)) throw failed;
             data=request("https://bfzyapi.com/api.php/provide/vod/?ac=detail&","ids="+id);
         }
         JSONArray list=data.optJSONArray("list");
         if(list==null || list.length()!=1 || !id.equals(list.getJSONObject(0).optString("vod_id","")))
             return "{\"list\":[]}";
-        if(bf){
+        if(pick){
+            JSONObject row=list.getJSONObject(0);
+            if(!expected.name.equals(row.optString("vod_name","").trim())) return "{\"list\":[]}";
+            row.put("vod_id",key).put("vod_pic",expected.pic);
+        }else if(bf){
             JSONObject row=list.getJSONObject(0);
             if(!season(row.optString("vod_name","")).startsWith("持械入宋")) return "{\"list\":[]}";
             row.put("vod_id",key);
@@ -383,13 +336,13 @@ public final class MyTVFilms extends Spider {
         if(q==null || q.trim().isEmpty()) return "{\"list\":[]}";
         String input=q.trim();
         String query=queryText(input);
-        if(season(query).startsWith("持械入宋")){
+        if(provider.equals("family") && season(query).startsWith("持械入宋")){
             int p=pageNumber(pg);
             JSONArray rows=p==1?songSearch(input,p):new JSONArray();
             return new JSONObject().put("list",rows).put("page",p).put("pagecount",1)
                 .put("total",rows.length()).put("limit",20).toString();
         }
-        return get("wd="+URLEncoder.encode(query,"UTF-8")+"&pg="+pageNumber(pg)).toString();
+        return request(CATALOGUES.get(provider),"wd="+URLEncoder.encode(query,"UTF-8")+"&pg="+pageNumber(pg)).toString();
     }
     public String playerContent(String flag,String id,List<String> flags) throws Exception {
         if(id==null || !id.startsWith("https://")) return "{}";
