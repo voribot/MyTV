@@ -1,6 +1,18 @@
 {
   "sites": [
     {
+      "key": "mytv_cinema_v1",
+      "name": "电影首页",
+      "type": 3,
+      "api": "csp_MyTVFilms",
+      "jar": "./home-2036228c.jar;md5;8bdbbc0ce6f31882b0ac3cea18f1b3a9",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "changeable": 1,
+      "timeout": 20
+    },
+    {
       "key": "mytv_lz_v2",
       "name": "量子影视 V2",
       "type": 1,

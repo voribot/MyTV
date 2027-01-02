@@ -6,15 +6,25 @@
 https://raw.githubusercontent.com/voribot/MyTV/main/config.json
 ```
 
+## 电影首页
+
+默认站点为 **电影首页**。打开后可看到 10 张新片和 10 张人气影片海报，片名和年份相同的只展示一次。推荐区过滤 AI 漫剧、动态漫、短剧、剧集、预告和解说。两个栏目也可以单独翻页。
+
+- **年度最新电影** 优先展示片库标注为今年的电影，按片库更新时间倒序排列。数量不足时用上一年的影片补足。
+- **人气影片** 按魔都影视近期片单的点击量排序。海报上会标明年份。
+- 首次加载使用内置片单。进入站点时会检查缓存，超过 3 小时后在后台更新。刷新成功后下次进入即可看到新片单。
+
+在电视上刷新原配置。若仍显示旧推荐，切换站点到「电影首页」，并将首页推荐方式设为「站点推荐」或「源推荐」。若仍是旧配置，试用 [带刷新参数的地址](https://raw.githubusercontent.com/voribot/MyTV/main/config.json?v=movies1)，保存后退出并重开 TVBox。
+
+此站点使用仓库自带的 [Android 组件和源码](./home-src/)。若客户端不支持单站点 JAR 或无法下载组件，可以切换到原有站点，或使用 [原版配置](https://raw.githubusercontent.com/voribot/MyTV/main/classic.json)。GitHub 只托管配置、组件和片单等文件，播放仍由电视连接片库和视频服务器。
+
 ## 找一部剧
 
 在搜索页选择「全部站点」或勾选新增的「魔都影视」和「IK 影视」。只在某个站点内搜索时，先切换到对应站点。输入 **大明王朝1449**，选 2004 年版、40 集。先试魔都，遇到播放错误再换 IK。
 
-如果首页只有旧的三个站点，可试 [同一份配置的刷新地址](https://raw.githubusercontent.com/voribot/MyTV/main/config.json?v=tv3)，保存后退出并重开 TVBox。GitHub 只托管配置，电视需要自行连接各片库和视频服务器。
-
 ## 片库与搜索
 
-七个入口对应六个片库，都启用了普通搜索和快速搜索。原来三个站点的标识、默认首页顺序和直播清单保持不变。搜索范围由客户端和各片库决定。
+电影首页复用魔都影视。下列七个原有入口和直播清单均保留，搜索仍可找到剧集。搜索范围由客户端和各片库决定。
 
 | 站点 | 用途和实测情况 |
 | --- | --- |
@@ -34,7 +44,7 @@ https://raw.githubusercontent.com/voribot/MyTV/main/config.json
 
 - 小马配置列出厂长、文采、原创和比特四个「秒播」站点。它们依赖上游插件，不能当作普通 JSON 片库合并搜索。
 - 饭太硬使用用户提供的 .net 域名的 HTTPS 地址。当前能收到响应，未能作为普通 JSON 验证，能否加载取决于客户端。
-- 这两条外部配置可能让播放器下载并运行第三方代码，也可能切换首页和直播。只有信任其维护者时才选用。本次没有执行这些插件。日常使用上面的总配置即可，它不加载第三方 JAR。
+- 这两条外部配置可能让播放器下载并运行第三方代码，也可能切换首页和直播。只有信任其维护者时才选用。本次没有执行这些插件。日常使用上面的总配置即可，电影首页只加载本仓库的组件。
 
 ## 直播
 
@@ -48,11 +58,11 @@ https://raw.githubusercontent.com/voribot/MyTV/main/config.json
 | [live.m3u](https://raw.githubusercontent.com/voribot/MyTV/main/live.m3u) | 原有央视与卫视 |
 | [live-backup.m3u](https://raw.githubusercontent.com/voribot/MyTV/main/live-backup.m3u) | 备用线路和新增频道 |
 | [live.txt](https://raw.githubusercontent.com/voribot/MyTV/main/live.txt) | 两份清单合并的 TXT，供只接受单一地址的旧版使用 |
-| [config-local.json](./config-local.json) | 支持相对路径的客户端可从同一目录读取两份直播清单 |
+| [config-local.json](./config-local.json) | 支持相对路径的客户端可从同一目录读取首页组件和两份直播清单 |
 
 ## 更新办法
 
-修改对应的 M3U 并同步维护合并的 TXT。每个频道一行名称与分组，下一行放直播直链。静态片单在 `movies.json` 的 `vod_play_url` 中维护，每项按 `片名$直链` 编写，多个选集用英文 `#` 分隔。更换搜索站点时同时更新两份配置的 `sites`。仓库公开，请勿提交账号、Cookie、私人令牌或签名链接。
+修改对应的 M3U 并同步维护合并的 TXT。每个频道一行名称与分组，下一行放直播直链。静态片单在 `movies.json` 的 `vod_play_url` 中维护，每项按 `片名$直链` 编写，多个选集用英文 `#` 分隔。更换搜索站点时同时更新两份配置的 `sites`。`classic.json` 留作旧版备用。仓库公开，请勿提交账号、Cookie、私人令牌或签名链接。
 
 在电视上刷新配置并切换站点。若界面仍是旧版，请按上面的刷新步骤操作。
 
